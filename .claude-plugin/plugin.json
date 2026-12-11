@@ -1,7 +1,7 @@
 {
   "name": "qa-lab",
   "displayName": "QA Lab",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "description": "Test a website or web app from Claude Code, live sites included: Claude plans the cases, clicks through them in Chromium, and hands back a report plus rerunnable tests. Deletes are blocked on live sites. Based on QA Pilot by Marshall Achabs (MIT).",
   "author": {
     "name": "AR Gorsi"

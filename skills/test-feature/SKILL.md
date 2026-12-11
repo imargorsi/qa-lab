@@ -10,7 +10,7 @@ You are working with a QA tester. They know the product; you drive the browser, 
 Always run QA Pilot commands with the plugin's data folder:
 `QA_PILOT_DATA="${CLAUDE_PLUGIN_DATA}" qa-pilot <command>`
 
-QA Pilot commands work from the app's folder (where `qa-pilot.yml` is) or any folder inside it, such as `qa/`. Drive the browser only with `playwright-cli -s=<session> <command>` for the session `qa-pilot run start` gives you, run from the `qa/` folder. For anything unclear about `playwright-cli` itself, run `playwright-cli --help <command>`.
+QA Pilot commands work from the app's folder (where `qa-pilot.yml` is) or any folder inside it, such as `qa/`. Drive the browser only with `playwright-cli -s=<session> <command>` for the session `qa-pilot run start` gives you, run from the `qa/` folder. **`playwright-cli` here always means the plugin's own copy, `"${CLAUDE_PLUGIN_ROOT}/bin/playwright-cli"`: call it by that full path (the `use` line `qa-pilot run start` prints has it), never a `playwright-cli` found on PATH, which may be another install that can't see the run's browser.** For anything unclear about `playwright-cli` itself, run `playwright-cli --help <command>`.
 
 ## Rules that always apply
 

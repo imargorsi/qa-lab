@@ -16,7 +16,7 @@ Always run QA Pilot commands with the plugin's data folder:
    - Whether the live site is to be tested too. If it is, list it as an environment with `live: true`; its host must not be in `forbidden_hosts`. If not, put its address in `forbidden_hosts`.
    - For a staging or test site on a public address, whether tests may delete there. Only if the tester says yes, add `live: false`.
    - Whether the app needs a login. If it does, the kinds of user they test as (for example owner, admin, member) — each becomes a role with a one-line description.
-   - For each role: the login page path, a page only a logged-in user can open, and the path the app sends logged-out users to. If they don't know, open the app with `playwright-cli` and find out: load the check page without logging in and see where you end up.
+   - For each role: the login page path, a page only a logged-in user can open, and the path the app sends logged-out users to. If they don't know, open the app with `"${CLAUDE_PLUGIN_ROOT}/bin/playwright-cli"` and find out: load the check page without logging in and see where you end up.
    - Pages or actions to stay away from, and anything odd testers should know.
    - Anything that covers the app's buttons in the browser, such as a chat widget or cookie banner, for `hide_selectors`. Development overlays such as Herd's badge are hidden already.
    - Requests that aren't the app's own and shouldn't count as evidence (analytics, for example), for `ignore_requests`.

@@ -39,7 +39,7 @@ Rerun the features first (`qa-pilot rerun`), then make the summary and give the 
 
 Find out why before changing anything:
 1. Read the `error`, then open the trace for the failing test from Playwright's report.
-2. To see the app as it is now, open a QA run on the test's start page (`qa-pilot run start --feature "<feature>" --start <startPath from qa/tests/<feature>/qa-pilot.json>`). Walk the steps with `playwright-cli` as in `/qa-lab:test-feature`, then `qa-pilot run stop`.
+2. To see the app as it is now, open a QA run on the test's start page (`qa-pilot run start --feature "<feature>" --start <startPath from qa/tests/<feature>/qa-pilot.json>`). Walk the steps with `"${CLAUDE_PLUGIN_ROOT}/bin/playwright-cli"` as in `/qa-lab:test-feature`, then `qa-pilot run stop`.
 3. Decide:
    - **The test is out of date and the behaviour is the same**, for example a renamed button, a moved element or a new wrapper. Fix the locator using the code `playwright-cli` prints, then rerun with `--repeat 3`. This needs no approval.
    - **The behaviour changed.** If it's clear the change was intended (the tester or a ticket says so), update the test's steps and the plan in `qa/specs/<feature>.plan.md` together, after telling the tester what changed. If it's not clear whether it was intended or is a regression, **stop and ask the tester**. Show the scenario, the expect that no longer holds, and what the app does now.

@@ -3,6 +3,7 @@ import { spawn, spawnSync } from 'node:child_process';
 import { closeSync, existsSync, mkdirSync, openSync, readdirSync, readFileSync, rmSync, statSync, writeFileSync } from 'node:fs';
 import { dirname, join, relative, resolve } from 'node:path';
 import { setTimeout as sleep } from 'node:timers/promises';
+import { fileURLToPath } from 'node:url';
 import { parseArgs } from './lib/args.mjs';
 import {
     allowedOriginsFor,
@@ -18,6 +19,9 @@ import {
     sessionPath,
 } from './lib/profile.mjs';
 import { scenarioProgress } from './lib/scenarios.mjs';
+
+/** The plugin's own playwright-cli, by full path: a copy found on PATH may be another install. */
+const CLI = `"${fileURLToPath(new URL('../bin/playwright-cli', import.meta.url))}"`;
 import { bringBrowserToFront, checkSession } from './lib/session.mjs';
 import {
     ensureWorkspace,
@@ -172,7 +176,7 @@ async function start({ pluginRoot, flags, profileFile }) {
         browserWindow: runRecord.headed ? 'Google Chrome for Testing' : null,
         plan: `qa/specs/${runRecord.featureSlug}.plan.md`,
         tests: `qa/tests/${runRecord.featureSlug}/`,
-        use: `playwright-cli -s=${runRecord.session} <command>`,
+        use: `${CLI} -s=${runRecord.session} <command>`,
     };
 }
 
@@ -195,7 +199,7 @@ async function reset({ pluginRoot, workspace }) {
         id: runRecord.id,
         session: runRecord.session,
         pageUrl: browser.pageUrl,
-        use: `playwright-cli -s=${runRecord.session} <command>`,
+        use: `${CLI} -s=${runRecord.session} <command>`,
     };
 }
 
@@ -242,7 +246,7 @@ async function resume({ pluginRoot, workspace, profileFile, id }) {
         session: runRecord.session,
         pageUrl: browser.pageUrl,
         progress: scenarioProgress(runRecord),
-        use: `playwright-cli -s=${runRecord.session} <command>`,
+        use: `${CLI} -s=${runRecord.session} <command>`,
     };
 }
 
@@ -314,7 +318,7 @@ async function addBrowser({ pluginRoot, workspace, profileFile, flags }) {
         role: roleName ?? null,
         session: browser.session,
         pageUrl: browser.pageUrl,
-        use: `playwright-cli -s=${browser.session} <command>`,
+        use: `${CLI} -s=${browser.session} <command>`,
         note: 'The first browser is still open; drive each with its own -s=<session>. The next qa-pilot run reset closes this one.',
     };
 }
