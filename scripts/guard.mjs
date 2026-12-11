@@ -9,6 +9,15 @@ import { dirname, join, resolve } from 'node:path';
 
 /** playwright-cli commands that would hand Claude cookies or a whole session. */
 const SECRET_COMMANDS = ['state-save', 'state-load', 'cookie-list', 'cookie-get'];
+/** Ways around the browser's delete protection, refused while a live site is tested. */
+const LIVE_BYPASSES = [
+    { pattern: /\brequest\s*(?:\(\s*\))?\s*(?:\?\.|\.|\[)/, why: 'a direct request' },
+    { pattern: /\bunroute/i, why: 'removing request rules' },
+    { pattern: /\bnewContext\b|\.browser\s*\(/, why: 'opening another browser' },
+    { pattern: /\bplaywright-cli\b[^;&|]*\sopen(?:\s|$)/, why: 'opening another browser' },
+    { pattern: /\.(?:requestSubmit|submit)\s*\(/, why: 'submitting a form by script' },
+    { pattern: /\brun-code\b[^;&|]*--filename/, why: 'code from a file' },
+];
 /** playwright-cli commands that take a URL to open. */
 const NAVIGATION_COMMANDS = ['open', 'goto', 'tab-new'];
 
@@ -34,7 +43,7 @@ export function evaluate(input, { authDirectories }) {
     const command = toolInput.command;
 
     const touchesAuthDirectory = authDirectories.some((directory) => command.includes(directory));
-    const looksLikeSessionFile = /qa-pilot/.test(command) && /\/auth\/\S+\.json/.test(command);
+    const looksLikeSessionFile = /qa-(?:pilot|lab)/.test(command) && /\/auth\/\S+\.json/.test(command);
     if (touchesAuthDirectory || looksLikeSessionFile) {
         return 'QA Pilot keeps saved logins private: commands must not touch session files. Use qa-pilot login or qa-pilot session instead.';
     }
@@ -44,6 +53,13 @@ export function evaluate(input, { authDirectories }) {
     }
 
     const words = command.split(/\s+/);
+    const activeRun = readActiveRun([...cdTargets(command, input.cwd), input.cwd]);
+    if (activeRun?.live) {
+        const around = LIVE_BYPASSES.find(({ pattern }) => pattern.test(command));
+        if (around) {
+            return `This run tests a live site, so ${around.why} is refused: it could get around the delete protection. Act through the page with click, fill and select.`;
+        }
+    }
     const secret = SECRET_COMMANDS.find((name) => words.includes(name));
     if (secret) {
         return `QA Pilot blocks "playwright-cli ${secret}": it would expose the tester's session. The browser is already logged in; check login state through the page instead.`;
@@ -52,7 +68,7 @@ export function evaluate(input, { authDirectories }) {
     if (!NAVIGATION_COMMANDS.some((name) => words.includes(name))) {
         return null;
     }
-    const run = readActiveRun([...cdTargets(command, input.cwd), input.cwd]);
+    const run = activeRun;
     for (const match of command.matchAll(/https?:\/\/[^\s'"`)]+/g)) {
         let url;
         try {

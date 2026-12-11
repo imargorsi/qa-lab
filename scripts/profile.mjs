@@ -1,7 +1,7 @@
 import { copyFileSync, existsSync, statSync } from 'node:fs';
 import { join, resolve } from 'node:path';
 import { parseArgs } from './lib/args.mjs';
-import { DEFAULT_PROFILE_FILE, hiddenSelectorsFor, loadProfile, ProfileError, sessionPath } from './lib/profile.mjs';
+import { DEFAULT_PROFILE_FILE, hiddenSelectorsFor, isLive, loadProfile, ProfileError, sessionPath } from './lib/profile.mjs';
 
 /**
  * Usage:
@@ -52,7 +52,7 @@ export async function run({ pluginRoot, args }) {
     console.log(`${profile.name ?? profile.app} (${profile.app}) from ${loaded.path}\n`);
     console.log('Environments:');
     for (const [name, environment] of Object.entries(profile.environments)) {
-        console.log(`  ${name.padEnd(10)} ${environment.url}${environment.default ? '  (default)' : ''}`);
+        console.log(`  ${name.padEnd(10)} ${environment.url}${environment.default ? '  (default)' : ''}${isLive(environment) ? '  (live: deletes are blocked)' : ''}`);
     }
     if (profile.forbidden_hosts?.length) {
         console.log(`  never tested: ${profile.forbidden_hosts.join(', ')}`);

@@ -17,7 +17,7 @@ Club Fees is a small invoices app with a sign-in page, a searchable list split i
    mkdir -p ~/qa-eval && cp demo-app/qa-pilot.yml ~/qa-eval/
    ```
 
-3. In that folder, start Claude Code with the plugin (`claude --plugin-dir <path to qa-pilot>`). Save both logins with `/qa-pilot:login`: owner@demo.test / owner-pass and viewer@demo.test / viewer-pass. Then ask, for example:
+3. In that folder, start Claude Code with the plugin (`claude --plugin-dir <path to qa-pilot>`). Save both logins with `/qa-lab:login`: owner@demo.test / owner-pass and viewer@demo.test / viewer-pass. Then ask, for example:
 
    > Test invoices on the buggy environment: the list, searching and paging, creating an invoice, recording payments and deleting. Acceptance criteria: amounts must be more than zero; due dates can't be before issue dates; payments can't exceed what is owed; money shows as GHS 1,234.50; only owners can change invoices. Full depth.
 

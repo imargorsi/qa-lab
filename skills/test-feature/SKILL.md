@@ -14,7 +14,14 @@ QA Pilot commands work from the app's folder (where `qa-pilot.yml` is) or any fo
 
 ## Rules that always apply
 
-- Only the environments in the profile are tested; never production. The browser blocks other sites itself; don't try to get around it.
+- Only the environments in the profile are tested. The browser blocks other sites itself; don't try to get around it.
+- **On a live site (`"live": true` from `qa-pilot run start`), nothing is ever deleted.** This overrides every other rule here, including `allow_without_asking` and the tester's approval of a plan step.
+  - Submitting forms, creating and editing are fine, with the tester's test account. Name what you create `QA <run id> …`, and submit each form no more often than the scenario needs: real people may get the emails.
+  - Don't plan delete, remove or deactivate scenarios, and don't clean up by deleting. List them under "not covered", and list what was created for the tester to remove.
+  - The browser stops delete buttons and delete requests and writes them to `evidence/blocked.jsonl`. A blocked delete is the protection working, **never an app bug**. If it stopped something harmless (such as "Remove filter"), mark the scenario blocked and say so. Never look for another way to do it.
+  - Never edit or message records that belong to real people: only ones this run created, or the test account's own.
+  - Still ask before anything that pays, or messages or invites people beyond the form being tested.
+- **You never log in.** If a page needs a login and there is no saved one, `run start` refuses it. Tell the tester to run `/qa-lab:login` and log in themselves, then carry on.
 - Never type, ask for, read or print passwords, tokens or saved sessions. The browser is already logged in.
 - Act like a user: click, type, select. `eval` is for reading the page only, never for changing app data, and `run-code` and `route` are not used to change what the app does. Moving the clock and simulating network trouble (`qa-pilot clock`, `qa-pilot network`) are only for scenarios the tester approved in the plan.
 - Before anything that deletes, pays, sends a message, invites someone, changes many records or can't be undone, stop and ask the tester, unless the profile's `allow_without_asking` covers that kind of action and the record was created by this test. A step the tester approved in the plan counts as asked, for records this run created.
@@ -71,15 +78,15 @@ QA Pilot commands work from the app's folder (where `qa-pilot.yml` is) or any fo
 
 ## 1. Get ready
 
-1. `qa-pilot doctor`. If anything fails, follow `/qa-pilot:setup` first.
-2. `qa-pilot profile show`. If there is no profile, set one up with `/qa-pilot:profile` first.
+1. `qa-pilot doctor`. If anything fails, follow `/qa-lab:setup` first.
+2. `qa-pilot profile show`. If there is no profile, set one up with `/qa-lab:profile` first.
 3. From the tester's request, and by asking only for what's missing (a few questions at once):
    - the feature, in their words, and any acceptance criteria or ticket text they can paste;
    - the page where the feature starts (a path, or a URL in the app);
-   - the environment (default from the profile) and the role to test as. Confirm the environment is not production;
-   - **who should not be able to use it.** If the profile has only one role, or none that should be refused, offer to add one and save its login now (`/qa-pilot:login`), so permissions can be tried, not just assumed. If they'd rather not, list it under "not covered".
-4. If a role is needed, `qa-pilot session <role>` (add `--env <name>` only for an environment other than the profile's default). If it isn't valid, save a login with `/qa-pilot:login`.
-5. To test a branch, pull request or fix rather than a whole feature, use `/qa-pilot:test-change`, which plans from the code change.
+   - the environment (default from the profile) and the role to test as. If it is a live site, say so in one line, and that deletes are blocked;
+   - **who should not be able to use it.** If the profile has only one role, or none that should be refused, offer to add one and save its login now (`/qa-lab:login`), so permissions can be tried, not just assumed. If they'd rather not, list it under "not covered".
+4. If a role is needed, `qa-pilot session <role>` (add `--env <name>` only for an environment other than the profile's default). If it isn't valid, save a login with `/qa-lab:login`.
+5. To test a branch, pull request or fix rather than a whole feature, use `/qa-lab:test-change`, which plans from the code change.
 6. If an earlier run of this feature was interrupted (`qa-pilot results status` shows scenarios left), offer to carry on with it (see "Resuming a run" below) instead of starting again.
 
 ## 2. Open the browser
@@ -87,7 +94,7 @@ QA Pilot commands work from the app's folder (where `qa-pilot.yml` is) or any fo
 Run `qa-pilot run start --feature "<short feature name>" [--env <name>] --role <role> --start <path>` (use `--no-login` when the app needs none). It prints JSON with the run folder, the `session` name and the page the browser is on.
 
 - The browser is **headless** by default; everything is recorded, so the tester sees it all in the report. Add `--headed` only if the tester asks to watch. A visible browser can run out of memory on a heavy app and close within seconds; if it does, start again without `--headed`.
-- If it fails because **the login has expired**, save a fresh one with `/qa-pilot:login` and run the command again.
+- If it fails because **the login has expired**, save a fresh one with `/qa-lab:login` and run the command again.
 - If it fails because **the start page answered 401 or 403**, the role can't open it. Tell the tester. It's an environment problem (often a permission that was never given to the role, or a seeder or migration not run), not a test result. Don't go on until it's fixed or another role is chosen.
 - Read any `warnings` (a 404 start path, a server error) and settle them with the tester before exploring.
 
@@ -139,7 +146,7 @@ Then save what was asked in `<run folder>/notes.json` (see [results-format.md](r
 
 For every approved scenario, in order:
 
-1. Start it from a fresh browser: run `qa-pilot run reset` before every scenario except the first, and use the new session name it prints. If the reset fails because the login expired, save a fresh one with `/qa-pilot:login` and reset again.
+1. Start it from a fresh browser: run `qa-pilot run reset` before every scenario except the first, and use the new session name it prints. If the reset fails because the login expired, save a fresh one with `/qa-lab:login` and reset again.
 2. `qa-pilot evidence start <id> --title "<scenario name>"`. This records the video, with actions shown. The scenario is also traced from its fresh start.
 3. Walk its steps. After each step, take `screenshot --filename=<run folder>/screenshots/<id>-<step>.png` and check every `expect` for that step against the page (prefer `find`). Note what actually happened in plain words.
 4. Use unique test data so runs don't collide, for example `QA <run id> Invoice`. Note every record you create, with how to find it, for `createdData`.
@@ -198,7 +205,7 @@ Scenarios that were blocked, skipped, or failed as a test problem, environment p
    - the counts (passed, failed, blocked, skipped);
    - one line per failure, with its classification and severity, and what else it may affect;
    - anything odd you saw outside the plan, and any environment problem to fix;
-   - how many tests were saved and whether they're stable, plus the rerun command (`/qa-pilot:rerun`, or `qa-pilot rerun <feature>`), and the records each rerun creates;
+   - how many tests were saved and whether they're stable, plus the rerun command (`/qa-lab:rerun`, or `qa-pilot rerun <feature>`), and the records each rerun creates;
    - the paths to `report.html` and the write-ups.
 
    Offer to open the report (`open` on macOS, `xdg-open` on Linux, `start` on Windows) and to walk through any failure.

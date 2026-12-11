@@ -21,15 +21,13 @@ describe('validateProfile', () => {
         assert.deepEqual(validateProfile(validProfile()), []);
     });
 
-    it('refuses environments marked production or on a forbidden host', () => {
+    it('refuses environments on a forbidden host', () => {
         const profile = validProfile();
         profile.environments.live = { url: 'https://app.agorro.com' };
-        profile.environments.prod = { url: 'https://other.example', production: true };
 
         const problems = validateProfile(profile);
 
         assert.ok(problems.some((problem) => problem.includes('app.agorro.com, which is in forbidden_hosts')));
-        assert.ok(problems.some((problem) => problem.includes('environments.prod is marked production')));
     });
 
     it('lists missing and malformed fields', () => {

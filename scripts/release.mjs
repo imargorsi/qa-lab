@@ -39,7 +39,7 @@ export async function run({ args }) {
 
     const summary = buildSummary({ workspace, environment, maxAgeDays, now: Date.now() });
     if (summary.features.length === 0) {
-        return print({ ok: false, error: 'No features have saved tests yet. Test one with /qa-pilot:test-feature first.' });
+        return print({ ok: false, error: 'No features have saved tests yet. Test one with /qa-lab:test-feature first.' });
     }
     summary.app = profile.name ?? profile.app;
 

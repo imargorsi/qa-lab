@@ -8,6 +8,7 @@ import {
     DEFAULT_LOGGED_OUT_MARKERS,
     findProfileFile,
     hiddenSelectorsFor,
+    isLive,
     loadProfile,
     privacyFor,
     ProfileError,
@@ -136,6 +137,7 @@ async function start({ pluginRoot, flags, profileFile }) {
         appName: profile.name ?? profile.app,
         environment: environmentName,
         baseUrl: environment.url,
+        live: isLive(environment),
         role: roleName,
         startPath: typeof flags.start === 'string' ? flags.start : '/',
         headed: flags.headed === true && flags.headless !== true,
@@ -162,6 +164,7 @@ async function start({ pluginRoot, flags, profileFile }) {
         ...startWarnings(browser),
         id,
         runDirectory: relative(process.cwd(), runDirectory) || '.',
+        live: runRecord.live,
         session: runRecord.session,
         pageUrl: browser.pageUrl,
         featureSlug: runRecord.featureSlug,
@@ -220,6 +223,7 @@ async function resume({ pluginRoot, workspace, profileFile, id }) {
     runRecord.loggedOutMarkers ??= runRecord.role ? DEFAULT_LOGGED_OUT_MARKERS : [];
     runRecord.hiddenSelectors ??= hiddenSelectorsFor(profile);
     runRecord.privacy = privacyFor(profile);
+    runRecord.live = isLive(resolveEnvironment(profile, runRecord.environment).environment);
     runRecord.status = 'running';
     runRecord.resumedAt = [...(runRecord.resumedAt ?? []), new Date().toISOString()];
     delete runRecord.stoppedAt;
@@ -382,6 +386,7 @@ async function launchExploreSession({ pluginRoot, runRecord, label }) {
             PLAYWRIGHT_HTML_OPEN: 'never',
             QA_PILOT_EXPLORE: '1',
             QA_PILOT_BASE_URL: runRecord.baseUrl,
+            QA_PILOT_LIVE: runRecord.live ? '1' : '0',
             QA_PILOT_START_PATH: runRecord.startPath,
             QA_PILOT_STORAGE_STATE: runRecord.storageState ?? '',
             QA_PILOT_HEADED: runRecord.headed ? '1' : '0',
@@ -462,6 +467,16 @@ export function startPageProblem(runRecord, startPage, pageUrl) {
             return (
                 `The saved login for "${runRecord.role}" has expired: the app sent the browser to ${path}. ` +
                 `Save a fresh one with: qa-pilot login ${runRecord.role} --env ${runRecord.environment}, then run this again.`
+            );
+        }
+    }
+    if (landedOn && runRecord.live && !runRecord.role) {
+        const path = new URL(landedOn).pathname;
+        const isLoginPage = (value) => DEFAULT_LOGGED_OUT_MARKERS.some((marker) => value.toLowerCase().split('/').includes(marker.slice(1)));
+        if (isLoginPage(path) && !isLoginPage(runRecord.startPath)) {
+            return (
+                `The page ${runRecord.startPath} needs a login: the site sent the browser to ${path}. QA Lab never logs in by itself. ` +
+                'The tester logs in first with /qa-lab:login (the role must be in qa-pilot.yml), then run this again with --role.'
             );
         }
     }

@@ -1,14 +1,14 @@
 {
-  "name": "qa-pilot",
+  "name": "qa-lab",
   "owner": {
-    "name": "Marshall Achabs"
+    "name": "AR Gorsi"
   },
-  "description": "QA Pilot: feature testing in Chromium with Claude Code and Playwright.",
+  "description": "QA Lab: website testing with Claude Code, live sites included.",
   "plugins": [
     {
-      "name": "qa-pilot",
+      "name": "qa-lab",
       "source": "./",
-      "description": "Test a feature of a web app in Chromium and get a report plus a rerunnable Playwright test.",
+      "description": "Test a website or web app from Claude Code, live sites included: Claude plans the cases, clicks through them in Chromium, and hands back a report plus rerunnable tests. Deletes are blocked on live sites. Based on QA Pilot by Marshall Achabs (MIT).",
       "category": "testing"
     }
   ]

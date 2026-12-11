@@ -1,3 +1,18 @@
+# QA Lab
+
+Our copy of [QA Pilot](https://github.com/Acharibia/qa-pilot) 0.7.1 by Marshall Achabs (MIT, see LICENSE), changed to test live websites too. Its commands start with `/qa-lab:`; the command-line tool inside is still called `qa-pilot`.
+
+**On live sites:**
+- Forms are submitted for real. Use a test account.
+- Deletes are blocked: delete buttons, delete requests, and commands that could go around the block. Every site that isn't local counts as live unless its environment says `live: false`.
+- Pages behind a login are refused until you log in yourself with `/qa-lab:login`. Claude never sees your password.
+
+The block recognises deletes by their wording and their request. A delete behind a vague button ("Yes, continue") that sends an unlabelled request could get past it, so give the test account no more access than it needs. WebSocket messages are not checked.
+
+The rest of this page is QA Pilot's own README.
+
+---
+
 # QA Pilot
 
 A Claude Code plugin for QA testers. Give it a URL and a feature, answer a few questions, and Claude tests the feature in Chromium. You get a report an engineer can act on and a Playwright test you can rerun.
@@ -16,32 +31,32 @@ A Claude Code plugin for QA testers. Give it a URL and a feature, answer a few q
 In Claude Code:
 
 ```
-/plugin marketplace add Acharibia/qa-pilot
-/plugin install qa-pilot@qa-pilot
+/plugin marketplace add <owner>/qa-lab
+/plugin install qa-lab@qa-lab
 ```
 
-Then run `/qa-pilot:setup` once. It installs the bundled Playwright packages and downloads Chromium.
+Then run `/qa-lab:setup` once. It installs the bundled Playwright packages and downloads Chromium.
 
 ## Set up an app
 
-Start Claude Code in a folder for the app you test (one folder per app works well) and run `/qa-pilot:profile`. Claude asks for the app's environments, the production address to stay away from, and the kinds of user you test as, then saves the answers in `qa-pilot.yml`. Share that file with your team so nobody answers the questions twice.
+Start Claude Code in a folder for the app you test (one folder per app works well) and run `/qa-lab:profile`. Claude asks for the app's environments, the production address to stay away from, and the kinds of user you test as, then saves the answers in `qa-pilot.yml`. Share that file with your team so nobody answers the questions twice.
 
-Then run `/qa-pilot:login` for each kind of user. A Chromium window opens on the login page; log in as you normally would (SSO and MFA work). The window closes by itself once you're in (or close it yourself), and QA Pilot saves the session and checks it works. Claude never sees your password, and the saved session stays on your computer, readable only by your user account.
+Then run `/qa-lab:login` for each kind of user. A Chromium window opens on the login page; log in as you normally would (SSO and MFA work). The window closes by itself once you're in (or close it yourself), and QA Pilot saves the session and checks it works. Claude never sees your password, and the saved session stays on your computer, readable only by your user account.
 
 | Command | What it does |
 |---|---|
-| `/qa-pilot:setup` | Install Playwright and Chromium, or check they are installed |
-| `/qa-pilot:profile` | Create, show or change the app profile |
-| `/qa-pilot:login` | Save or refresh a login, or check which logins still work |
-| `/qa-pilot:test-feature` | Test a feature: agree the cases, run them in Chromium, collect evidence, save them as tests |
-| `/qa-pilot:rerun` | Rerun saved tests to check a fix or catch regressions, without exploring again |
-| `/qa-pilot:test-change` | Test what a branch or pull request changed, and rerun the saved tests it touches |
+| `/qa-lab:setup` | Install Playwright and Chromium, or check they are installed |
+| `/qa-lab:profile` | Create, show or change the app profile |
+| `/qa-lab:login` | Save or refresh a login, or check which logins still work |
+| `/qa-lab:test-feature` | Test a feature: agree the cases, run them in Chromium, collect evidence, save them as tests |
+| `/qa-lab:rerun` | Rerun saved tests to check a fix or catch regressions, without exploring again |
+| `/qa-lab:test-change` | Test what a branch or pull request changed, and rerun the saved tests it touches |
 
 ## Test a feature
 
-Run `/qa-pilot:test-feature`, or just say what to test, for example "test club search on the clubs page". Claude looks around the feature, proposes test cases and waits for your go-ahead. Then it runs each case in Chromium, recording a video, screenshots, console messages, failed requests and a trace of each. The browser is headless by default; ask to watch and it opens a visible window, where you can say "pause" at any time and do a step yourself. It asks before deleting, paying, sending or inviting anything.
+Run `/qa-lab:test-feature`, or just say what to test, for example "test club search on the clubs page". Claude looks around the feature, proposes test cases and waits for your go-ahead. Then it runs each case in Chromium, recording a video, screenshots, console messages, failed requests and a trace of each. The browser is headless by default; ask to watch and it opens a visible window, where you can say "pause" at any time and do a step yourself. It asks before deleting, paying, sending or inviting anything.
 
-If you have the app's code, add its folder to `qa-pilot.yml` (`source.repo`). Claude then reads the routes, permission rules, validation messages and screens while planning, which finds the actions no button shows and the exact messages to expect. With the code, `/qa-pilot:test-change` tests a branch or pull request (`qa-pilot changes --pr 123` lists what it touched), and reruns the saved tests for the pages it changed. Everything is read-only.
+If you have the app's code, add its folder to `qa-pilot.yml` (`source.repo`). Claude then reads the routes, permission rules, validation messages and screens while planning, which finds the actions no button shows and the exact messages to expect. With the code, `/qa-lab:test-change` tests a branch or pull request (`qa-pilot changes --pr 123` lists what it touched), and reruns the saved tests for the pages it changed. Everything is read-only.
 
 Some bugs only show over time, with two people, or on a bad connection, and QA Pilot can test for each:
 - **Time:** `qa-pilot clock` moves the browser's clock, to test deadlines and expiry without waiting. If your app has a way to fake its own time on test environments, `server_clock` in `qa-pilot.yml` moves that too.
@@ -78,7 +93,7 @@ Everything lands in `qa/` next to your profile: the plan in `qa/specs/`, and eac
 
 Every scenario that passed, and every bug that was found, is saved as a Playwright test in `qa/tests/<feature>/`. Each test is checked three times before it's kept, and it never checks less than the scenario did. A bug's test passes while the bug is there and tells you when it's fixed.
 
-Run `/qa-pilot:rerun` (or `qa-pilot rerun <feature>`) after a fix or a deploy. You'll hear what still passes, what broke, which known bugs remain and which look fixed, with Playwright's own report for any failure. A bug's test is only counted as "still there" when it fails at the line that checks the bug. If the app's screens changed and only the test is out of date, Claude repairs the test. If the behaviour changed, it asks you first. `qa-pilot rerun <feature> --test <name> --trace` runs a single test with a full trace.
+Run `/qa-lab:rerun` (or `qa-pilot rerun <feature>`) after a fix or a deploy. You'll hear what still passes, what broke, which known bugs remain and which look fixed, with Playwright's own report for any failure. A bug's test is only counted as "still there" when it fails at the line that checks the bug. If the app's screens changed and only the test is out of date, Claude repairs the test. If the behaviour changed, it asks you first. `qa-pilot rerun <feature> --test <name> --trace` runs a single test with a full trace.
 
 Tests that create records create them again on every rerun. QA Pilot tells you which, especially records the app can't delete.
 
@@ -92,7 +107,7 @@ QA Pilot only opens your app's own environments (plus any `allowed_origins` you 
 
 Everything QA Pilot does happens on your computer, through Claude Code. It has no server of its own, collects no analytics and sends nothing to its author.
 
-**What it downloads**, once, during `/qa-pilot:setup` (`qa-pilot doctor --fix`) or when Claude Code installs the plugin:
+**What it downloads**, once, during `/qa-lab:setup` (`qa-pilot doctor --fix`) or when Claude Code installs the plugin:
 - the Node packages listed in `package.json` and pinned in `package-lock.json` (`@playwright/test`, `@playwright/cli`, `yaml`, `ajv`, Mozilla's `pdfjs-dist` for reading PDFs, and `gifenc` for bug clips), with `npm install` from the npm registry;
 - Chromium for Playwright (about 300 MB), with `playwright install chromium` from Playwright's download servers, into Playwright's usual browser folder (for example `~/Library/Caches/ms-playwright` on macOS).
 

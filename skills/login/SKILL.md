@@ -9,7 +9,7 @@ Always run QA Pilot commands with the plugin's data folder:
 
 The tester types their own password into the browser. You never see it, never ask for it, and never read, print or copy a saved session file.
 
-1. Make sure there is a valid profile with roles (`qa-pilot profile validate`). If not, set one up with `/qa-pilot:profile` first.
+1. Make sure there is a valid profile with roles (`qa-pilot profile validate`). If not, set one up with `/qa-lab:profile` first.
 2. Work out the role and environment: the one the tester named, otherwise the profile's defaults. To use the default environment, leave `--env` out entirely; `--env` only takes a name listed under `environments` in the profile. If they want every role, do them one at a time.
 3. Check whether a working login already exists: `qa-pilot session <role> [--env <name>]`. If it says logged in, tell them and ask whether to replace it anyway.
 4. Tell the tester in a line or two that a browser window called **Google Chrome for Testing** will open on the login page, and they should log in as that role. They have 9 minutes. If they can't see it, it's in the Dock or under ⌘ Tab.

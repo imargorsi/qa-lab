@@ -24,6 +24,7 @@ export function ensureWorkspace({ pluginRoot, profilePath }) {
     copyFileSync(join(templates, 'fixtures.ts'), join(workspace, 'tests', 'fixtures.ts'));
     copyFileSync(join(templates, 'seed.spec.ts'), join(workspace, 'tests', 'seed.spec.ts'));
     copyFileSync(join(templates, 'page-scripts.cjs'), join(workspace, 'tests', 'page-scripts.cjs'));
+    copyFileSync(join(templates, 'live-guard.cjs'), join(workspace, 'tests', 'live-guard.cjs'));
     copyFileSync(join(templates, 'downloads.ts'), join(workspace, 'tests', 'downloads.ts'));
     for (const [template, target] of [
         ['README.md', 'README.md'],

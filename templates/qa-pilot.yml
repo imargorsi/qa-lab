@@ -8,12 +8,16 @@ environments:
   staging:
     url: https://staging.example.com
     default: true
+    # live: false    # deletes are blocked on every site that isn't local; this allows them (test sites only)
   # local:
   #   url: http://my-app.test
+  # live:
+  #   url: https://www.example.com
+  #   live: true     # forms are submitted for real, with test accounts; nothing is ever deleted
 
-# Hosts QA Pilot must never open, e.g. production. Subdomains are included.
-forbidden_hosts:
-  - example.com
+# Hosts that must never be opened. Subdomains are included, so to test the live site, take it out of here.
+forbidden_hosts: []
+#  - example.com
 
 # Other sites a test may go to, such as single sign-on or a payment sandbox.
 # The app's own environment is always allowed; anything else is blocked.

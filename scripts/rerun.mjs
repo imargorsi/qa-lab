@@ -7,7 +7,7 @@ import {
     allowedOriginsFor,
     findProfileFile,
     hiddenSelectorsFor,
-    loadProfile,
+    isLive, loadProfile,
     privacyFor,
     ProfileError,
     resolveEnvironment,
@@ -64,7 +64,7 @@ export async function run({ pluginRoot, args }) {
         return print({ ok: false, error: `No generated tests for: ${unknown.join(', ')}. Known: ${available.join(', ') || 'none yet'}` });
     }
     if (features.length === 0) {
-        return print({ ok: false, error: 'No generated tests yet. Test a feature with /qa-pilot:test-feature first.' });
+        return print({ ok: false, error: 'No generated tests yet. Test a feature with /qa-lab:test-feature first.' });
     }
 
     const repeat = Number(flags.repeat) > 1 ? Math.floor(Number(flags.repeat)) : 1;
@@ -152,6 +152,7 @@ async function rerunFeature({ pluginRoot, profile, workspace, feature, flags, re
         PLAYWRIGHT_JSON_OUTPUT_FILE: jsonFile,
         PLAYWRIGHT_HTML_OUTPUT_DIR: join(runDirectory, 'playwright-report'),
         QA_PILOT_BASE_URL: environment.url,
+        QA_PILOT_LIVE: isLive(environment) ? '1' : '0',
         QA_PILOT_STORAGE_STATE: storageState,
         QA_PILOT_HEADED: flags.headed === true ? '1' : '0',
         QA_PILOT_VIEWPORT: profile.viewport ?? '1440x900',

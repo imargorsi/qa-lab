@@ -13,7 +13,7 @@ export const DEFAULT_HIDDEN_OVERLAYS = ['[class*="herd-badge"]'];
 export const DEFAULT_IGNORED_REQUESTS = ['/_boost/', '/@vite', '/__vite', '/@id/', '/@fs/', '/node_modules/.vite/', 'hot-update', '/_debugbar/', '/telescope/', '/__clockwork'];
 
 /**
- * @typedef {{ url: string, default?: boolean, production?: boolean }} Environment
+ * @typedef {{ url: string, default?: boolean, production?: boolean, live?: boolean }} Environment
  * @typedef {{ url?: string, logged_out_if_url_contains?: string[], logged_in_text?: string }} SessionCheck
  * @typedef {{ description?: string, login_url?: string, check?: SessionCheck }} Role
  * @typedef {{
@@ -50,7 +50,7 @@ export class ProfileError extends Error {}
 export function loadProfile(path) {
     const profilePath = findProfileFile(path);
     if (!existsSync(profilePath)) {
-        throw new ProfileError(`No profile at ${profilePath}. Create one with /qa-pilot:profile.`);
+        throw new ProfileError(`No profile at ${profilePath}. Create one with /qa-lab:profile.`);
     }
 
     let profile;
@@ -132,8 +132,11 @@ export function validateProfile(profile) {
                 problems.push(`environments.${name}.url must be a full http(s) URL`);
                 continue;
             }
-            if (environment.production) {
-                problems.push(`environments.${name} is marked production; QA Pilot never tests production`);
+            if (environment.live !== undefined && typeof environment.live !== 'boolean') {
+                problems.push(`environments.${name}.live must be true or false`);
+            }
+            if (environment.production && environment.live === false) {
+                problems.push(`environments.${name} is marked production, so live can't be false: deletes stay blocked there`);
             }
             if (Array.isArray(forbiddenHosts) && isForbiddenHost(url.hostname, forbiddenHosts)) {
                 problems.push(`environments.${name}.url points at ${url.hostname}, which is in forbidden_hosts`);
@@ -236,10 +239,28 @@ export function resolveRole(profile, name) {
         throw new ProfileError(
             known.length > 0
                 ? `Unknown role "${roleName}". Known: ${known.join(', ')}`
-                : 'The profile has no roles. Add one under roles: with /qa-pilot:profile.',
+                : 'The profile has no roles. Add one under roles: with /qa-lab:profile.',
         );
     }
     return { name: roleName, role: profile.roles[roleName] };
+}
+
+/**
+ * Whether deletes are blocked on this environment. Everything that isn't on the tester's own
+ * computer or network counts as live, unless the profile says live: false (a staging site).
+ *
+ * @param {Environment} environment
+ * @returns {boolean}
+ */
+export function isLive(environment) {
+    if (typeof environment.live === 'boolean') {
+        return environment.live;
+    }
+    if (environment.production) {
+        return true;
+    }
+    const host = new URL(environment.url).hostname.toLowerCase();
+    return !/^localhost$|\.(?:localhost|test|local)$|^\[::1\]$|^127(?:\.\d+){3}$|^10(?:\.\d+){3}$|^192\.168(?:\.\d+){2}$|^172\.(?:1[6-9]|2\d|3[01])(?:\.\d+){2}$/.test(host);
 }
 
 /**

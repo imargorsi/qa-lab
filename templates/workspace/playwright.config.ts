@@ -20,6 +20,8 @@ export default defineConfig({
         storageState: process.env.QA_PILOT_STORAGE_STATE || undefined,
         headless: process.env.QA_PILOT_HEADED !== '1',
         viewport: { width, height },
+        // Requests a service worker sends can't be checked, so a live site runs without one.
+        serviceWorkers: process.env.QA_PILOT_LIVE === '1' ? 'block' : 'allow',
         // While exploring, each scenario is one run of the seed test, so its trace is the scenario's evidence.
         trace: isExploring ? 'on' : 'retain-on-failure',
         screenshot: 'only-on-failure',

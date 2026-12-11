@@ -1,6 +1,7 @@
 // Managed by QA Pilot: rewritten at the start of every run, so changes here are lost.
 import { appendFileSync, writeFileSync } from 'node:fs';
 import { test as base, expect, type BrowserContext, type Page, type Request } from '@playwright/test';
+import { deleteReason, liveClickScript } from './live-guard.cjs';
 import { privacyScript, speedScript, textScript } from './page-scripts.cjs';
 
 export { expect };
@@ -10,6 +11,8 @@ const allowedOrigins = list(process.env.QA_PILOT_ALLOWED_ORIGINS);
 const forbiddenHosts = list(process.env.QA_PILOT_FORBIDDEN_HOSTS).map((host) => host.toLowerCase().replace(/^\*\./, ''));
 const hiddenSelectors: string[] = JSON.parse(process.env.QA_PILOT_HIDE_SELECTORS || '[]');
 const privacy: { selectors: string[] } | null = JSON.parse(process.env.QA_PILOT_PRIVACY || 'null');
+/** A live site: nothing may be deleted (see live-guard.cjs). */
+const isLive = process.env.QA_PILOT_LIVE === '1';
 const textMode = process.env.QA_PILOT_TEXT_MODE as 'pseudo' | 'rtl' | undefined;
 
 function isForbiddenHost(hostname: string): boolean {
@@ -34,6 +37,18 @@ function recordBlocked(reason: string, url: string): void {
     console.warn(`[qa-pilot] blocked ${reason}: ${url}`);
 }
 
+/** Requests sent by the test itself don't pass through the page, so they can't be checked: refuse them. */
+function refuseDirectRequests(request: object): void {
+    for (const method of ['fetch', 'get', 'head', 'post', 'put', 'patch', 'delete']) {
+        Object.defineProperty(request, method, {
+            configurable: true,
+            value: () => {
+                throw new Error('[qa-lab] Tests of a live site act through the page only, not through direct requests.');
+            },
+        });
+    }
+}
+
 /**
  * Keeps a browser context inside the app (no forbidden hosts, no navigation away from the
  * allowed origins) and hides development overlays.
@@ -47,6 +62,12 @@ async function prepareContext(context: BrowserContext): Promise<void> {
     }
     if (textMode) {
         await context.addInitScript(textScript, { mode: textMode });
+    }
+
+    if (isLive) {
+        await context.exposeBinding('__qaLabBlocked', (_source, name: string, url: string) => recordBlocked(`delete button "${name}"`, url));
+        await context.addInitScript(liveClickScript);
+        refuseDirectRequests(context.request);
     }
 
     await context.route('**/*', async (route) => {
@@ -67,6 +88,19 @@ async function prepareContext(context: BrowserContext): Promise<void> {
         if (allowedOrigins.length > 0 && isTopLevelNavigation(request) && !allowedOrigins.includes(url.origin)) {
             recordBlocked('navigation outside the app', url.href);
             return route.abort('blockedbyclient');
+        }
+        if (isLive) {
+            const why = deleteReason({
+                method: request.method(),
+                url: url.href,
+                body: request.postDataBuffer()?.toString('utf8') ?? null,
+                headers: request.headers(),
+                resourceType: request.resourceType(),
+            });
+            if (why) {
+                recordBlocked(`delete request (${why})`, url.href);
+                return route.abort('blockedbyclient');
+            }
         }
         return route.fallback();
     });
@@ -109,6 +143,13 @@ type QaPilotFixtures = {
 export const test = base.extend<QaPilotFixtures>({
     // Each generated test file sets its feature's start page with test.use({ startPath: '…' }).
     startPath: [process.env.QA_PILOT_START_PATH ?? '/', { option: true }],
+
+    request: async ({ request }, use) => {
+        if (isLive) {
+            refuseDirectRequests(request);
+        }
+        await use(request);
+    },
 
     page: async ({ page, startPath }, use) => {
         await prepareContext(page.context());

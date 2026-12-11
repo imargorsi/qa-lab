@@ -9,4 +9,4 @@ description: Get QA Pilot ready on this machine — checks Node, installs the bu
 3. Run `qa-pilot doctor` again and confirm every line is ticked.
 4. If Node is too old or `npm` is missing, stop and tell them to install Node 20 or newer from nodejs.org; don't try to install Node yourself.
 
-When everything passes, tell them they can start a test with `/qa-pilot:test-feature`, or by describing the feature and URL they want tested.
+When everything passes, tell them they can start a test with `/qa-lab:test-feature`, or by describing the feature and URL they want tested.
