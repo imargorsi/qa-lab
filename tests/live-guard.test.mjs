@@ -123,6 +123,7 @@ describe('live guard in the browser', () => {
 <button id="hidden-delete" onclick="fetch('/item/4', { method: 'DELETE' })">Tidy up</button>
 <button id="okay" onclick="fetch('/saved', { method: 'POST', body: 'ok' })">Save</button>
 <a href="/deleted-items">Deleted items</a>
+<button id="popup" onclick="window.open('http://localhost:1/outside', '_blank', 'noopener')">Chat</button>
 <p>How to delete a post</p>`);
         });
     });
@@ -159,6 +160,7 @@ describe('live guard in the browser', () => {
             await cli(s, 'click', selector);
         }
         await cli(s, 'run-code', "async page => { await page.locator('#menu').focus(); await page.keyboard.press('Enter'); await page.locator('#plain').focus(); await page.keyboard.press('Space'); }");
+        await cli(s, 'click', '#popup');
         await cli(s, 'click', '#okay');
         await cli(s, 'click', '#no');
         await cli(s, 'fill', "getByLabel('Name')", 'QA delete test');
@@ -174,6 +176,7 @@ describe('live guard in the browser', () => {
         const blocked = readFileSync(join(folder, started.runDirectory, 'evidence', 'blocked.jsonl'), 'utf8');
         assert.match(blocked, /delete button/);
         assert.match(blocked, /delete request/);
+        assert.match(blocked, /navigation outside the app.*localhost:1\/outside/, 'a new window is kept inside the app too');
         await qaPilot('run', 'stop');
     });
 

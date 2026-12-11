@@ -21,11 +21,14 @@ function isForbiddenHost(hostname: string): boolean {
 }
 
 function isTopLevelNavigation(request: Request): boolean {
-    try {
-        return request.isNavigationRequest() && request.frame().parentFrame() === null;
-    } catch {
-        // Service-worker requests have no frame.
+    if (!request.isNavigationRequest()) {
         return false;
+    }
+    try {
+        return request.frame().parentFrame() === null;
+    } catch {
+        // A new window's first request has no frame yet; it is always top-level.
+        return true;
     }
 }
 
