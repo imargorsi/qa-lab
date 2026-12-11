@@ -31,7 +31,7 @@ A Claude Code plugin for QA testers. Give it a URL and a feature, answer a few q
 In Claude Code:
 
 ```
-/plugin marketplace add <owner>/qa-lab
+/plugin marketplace add imargorsi/qa-lab
 /plugin install qa-lab@qa-lab
 ```
 

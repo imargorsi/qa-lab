@@ -1,4 +1,5 @@
 // Managed by QA Lab: rewritten at the start of every run, so changes here are lost.
+// doc: .docs/modules/delete-protection.md
 // Keeps tests of a live site from deleting anything: deleteReason() judges each request, and
 // liveClickScript() runs inside the page and stops delete buttons, for apps whose delete
 // requests can't be recognised (such as Next.js server actions).
