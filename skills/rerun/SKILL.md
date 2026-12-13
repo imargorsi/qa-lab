@@ -6,7 +6,9 @@ argument-hint: "[feature]"
 # Rerun saved tests
 
 Always run QA Pilot commands with the plugin's data folder:
-`QA_PILOT_DATA="${CLAUDE_PLUGIN_DATA}" qa-pilot <command>`
+`QA_PILOT_DATA="${CLAUDE_PLUGIN_DATA}" node "${CLAUDE_PLUGIN_ROOT}/cli/qa-pilot.mjs" <command>`
+
+`qa-pilot` is not a command on PATH: every `qa-pilot …` below means exactly that line.
 
 Reruns can take minutes on a live site. Run `qa-pilot rerun` in the foreground with a Bash timeout of 600000 ms, and tell the tester first how long it may take. If it is moved to the background, wait for its completion notice. Never wait with `pgrep` or `sleep` loops: `pgrep -f "<text>"` also matches the loop's own command line, so the loop never ends.
 
@@ -41,7 +43,7 @@ Rerun the features first (`qa-pilot rerun`), then make the summary and give the 
 
 Find out why before changing anything:
 1. Read the `error`, then open the trace for the failing test from Playwright's report.
-2. To see the app as it is now, open a QA run on the test's start page (`qa-pilot run start --feature "<feature>" --start <startPath from qa/tests/<feature>/qa-pilot.json>`). Walk the steps with `"${CLAUDE_PLUGIN_ROOT}/bin/playwright-cli"` as in `/qa-lab:test-feature`, then `qa-pilot run stop`.
+2. To see the app as it is now, open a QA run on the test's start page (`qa-pilot run start --feature "<feature>" --start <startPath from qa/tests/<feature>/qa-pilot.json>`). Walk the steps with `node "${CLAUDE_PLUGIN_ROOT}/cli/playwright-cli.mjs"` as in `/qa-lab:test-feature`, then `qa-pilot run stop`.
 3. Decide:
    - **The test is out of date and the behaviour is the same**, for example a renamed button, a moved element or a new wrapper. Fix the locator using the code `playwright-cli` prints, then rerun with `--repeat 3`. This needs no approval.
    - **The behaviour changed.** If it's clear the change was intended (the tester or a ticket says so), update the test's steps and the plan in `qa/specs/<feature>.plan.md` together, after telling the tester what changed. If it's not clear whether it was intended or is a regression, **stop and ask the tester**. Show the scenario, the expect that no longer holds, and what the app does now.

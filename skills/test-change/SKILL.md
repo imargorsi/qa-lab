@@ -6,7 +6,9 @@ argument-hint: "[pull request number or branch]"
 # Test a change
 
 Always run QA Pilot commands with the plugin's data folder:
-`QA_PILOT_DATA="${CLAUDE_PLUGIN_DATA}" qa-pilot <command>`
+`QA_PILOT_DATA="${CLAUDE_PLUGIN_DATA}" node "${CLAUDE_PLUGIN_ROOT}/cli/qa-pilot.mjs" <command>`
+
+`qa-pilot` is not a command on PATH: every `qa-pilot …` below means exactly that line.
 
 1. **Find the code.** The profile's `source.repo` says where the app's code is (`qa-pilot profile show`). If it's not set, ask the tester for the folder, and offer to add it to `qa-pilot.yml`.
 2. **Read the change.**

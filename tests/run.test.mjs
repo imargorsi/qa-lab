@@ -39,7 +39,7 @@ const run = promisify(execFile);
 const qaPilotIn = async (cwd, ...args) => {
     const options = { cwd, env: { ...process.env, QA_PILOT_DATA: join(folder, '.data') } };
     try {
-        const { stdout } = await run(process.execPath, [join(pluginRoot, 'bin', 'qa-pilot'), ...args], options);
+        const { stdout } = await run(process.execPath, [join(pluginRoot, 'cli', 'qa-pilot.mjs'), ...args], options);
         return { status: 0, json: JSON.parse(stdout) };
     } catch (error) {
         return { status: error.code, json: JSON.parse(error.stdout) };
@@ -48,7 +48,7 @@ const qaPilotIn = async (cwd, ...args) => {
 const qaPilot = (...args) => qaPilotIn(folder, ...args);
 const cli = async (session, ...args) => {
     try {
-        return (await run(process.execPath, [join(pluginRoot, 'bin', 'playwright-cli'), `-s=${session}`, ...args], { cwd: join(folder, 'qa') })).stdout;
+        return (await run(process.execPath, [join(pluginRoot, 'cli', 'playwright-cli.mjs'), `-s=${session}`, ...args], { cwd: join(folder, 'qa') })).stdout;
     } catch (error) {
         return error.stdout;
     }

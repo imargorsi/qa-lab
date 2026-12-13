@@ -5,7 +5,9 @@ description: Save or refresh a login for one of the app's roles — the tester l
 # Save a login
 
 Always run QA Pilot commands with the plugin's data folder:
-`QA_PILOT_DATA="${CLAUDE_PLUGIN_DATA}" qa-pilot <command>`
+`QA_PILOT_DATA="${CLAUDE_PLUGIN_DATA}" node "${CLAUDE_PLUGIN_ROOT}/cli/qa-pilot.mjs" <command>`
+
+`qa-pilot` is not a command on PATH: every `qa-pilot …` below means exactly that line.
 
 The tester types their own password into the browser. You never see it, never ask for it, and never read, print or copy a saved session file.
 

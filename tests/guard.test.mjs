@@ -27,7 +27,7 @@ describe('guard', () => {
 
     it('blocks navigation outside the app and to forbidden hosts', () => {
         assert.match(bash('playwright-cli -s=tw-1 goto https://evil.example/'), /outside the app/);
-        assert.match(bash('"/plugins/qa-lab/bin/playwright-cli" -s=tw-1 goto https://evil.example/'), /outside the app/);
+        assert.match(bash('node "/plugins/qa-lab/cli/playwright-cli.mjs" -s=tw-1 goto https://evil.example/'), /outside the app/);
         assert.match(bash('playwright-cli -s=tw-1 tab-new "https://www.agorro.com/"'), /never-test list/);
     });
 

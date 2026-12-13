@@ -78,7 +78,7 @@ describe('reading a change', () => {
         mkdirSync(join(app, 'qa', 'tests', 'cases'), { recursive: true });
         writeFileSync(join(app, 'qa', 'tests', 'cases', 'qa-pilot.json'), JSON.stringify({ feature: 'Cases', startPath: '/app/demo/cases' }));
 
-        const result = spawnSync(process.execPath, [join(pluginRoot, 'bin', 'qa-pilot'), 'changes'], { cwd: app, encoding: 'utf8' });
+        const result = spawnSync(process.execPath, [join(pluginRoot, 'cli', 'qa-pilot.mjs'), 'changes'], { cwd: app, encoding: 'utf8' });
         const json = JSON.parse(result.stdout);
         assert.equal(result.status, 0, result.stdout);
         assert.equal(json.branch, 'appeals');

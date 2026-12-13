@@ -4,6 +4,8 @@ description: Get QA Pilot ready on this machine — checks Node, installs the bu
 
 # Set up QA Pilot
 
+Run QA Pilot commands as `QA_PILOT_DATA="${CLAUDE_PLUGIN_DATA}" node "${CLAUDE_PLUGIN_ROOT}/cli/qa-pilot.mjs" <command>`. `qa-pilot` is not a command on PATH: every `qa-pilot …` below means exactly that line.
+
 1. Run `qa-pilot doctor` and show the tester the result.
 2. If anything is missing, tell them in one line what will be installed (the Playwright packages and, the first time, Chromium, about 300 MB) and ask before running `qa-pilot doctor --fix`.
 3. Run `qa-pilot doctor` again and confirm every line is ticked.

@@ -22,7 +22,7 @@ import {
 import { scenarioProgress } from './lib/scenarios.mjs';
 
 /** The plugin's own playwright-cli, by full path: a copy found on PATH may be another install. */
-const CLI = `"${fileURLToPath(new URL('../bin/playwright-cli', import.meta.url))}"`;
+const CLI = `node "${fileURLToPath(new URL('../cli/playwright-cli.mjs', import.meta.url))}"`;
 import { bringBrowserToFront, checkSession } from './lib/session.mjs';
 import {
     ensureWorkspace,

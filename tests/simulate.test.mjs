@@ -32,7 +32,7 @@ document.getElementById('load').onclick = () => fetch('/api/data').then((r) => r
 // Async on purpose: the test server lives in this process, so a blocking call would stop it answering the browser.
 const qaPilot = async (...args) => {
     try {
-        const { stdout } = await execute(process.execPath, [join(pluginRoot, 'bin', 'qa-pilot'), ...args], { cwd: folder, env: { ...process.env, QA_PILOT_DATA: dataFolder } });
+        const { stdout } = await execute(process.execPath, [join(pluginRoot, 'cli', 'qa-pilot.mjs'), ...args], { cwd: folder, env: { ...process.env, QA_PILOT_DATA: dataFolder } });
         return { status: 0, json: JSON.parse(stdout) };
     } catch (error) {
         return { status: error.code, json: JSON.parse(error.stdout) };
@@ -40,7 +40,7 @@ const qaPilot = async (...args) => {
 };
 const cli = async (session, ...args) => {
     try {
-        return (await execute(process.execPath, [join(pluginRoot, 'bin', 'playwright-cli'), `-s=${session}`, ...args], { cwd: join(folder, 'qa') })).stdout;
+        return (await execute(process.execPath, [join(pluginRoot, 'cli', 'playwright-cli.mjs'), `-s=${session}`, ...args], { cwd: join(folder, 'qa') })).stdout;
     } catch (error) {
         return error.stdout;
     }

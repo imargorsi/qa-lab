@@ -13,7 +13,7 @@ import { buildResults, planScenarios } from '../scripts/lib/scenarios.mjs';
 const pluginRoot = dirname(dirname(fileURLToPath(import.meta.url)));
 const dataFolder = mkdtempSync(join(tmpdir(), 'qa-pilot-data-'));
 const qaPilot = (cwd, ...args) => {
-    const result = spawnSync(process.execPath, [join(pluginRoot, 'bin', 'qa-pilot'), ...args], { cwd, encoding: 'utf8', env: { ...process.env, QA_PILOT_DATA: dataFolder } });
+    const result = spawnSync(process.execPath, [join(pluginRoot, 'cli', 'qa-pilot.mjs'), ...args], { cwd, encoding: 'utf8', env: { ...process.env, QA_PILOT_DATA: dataFolder } });
     return { status: result.status, json: JSON.parse(result.stdout) };
 };
 
