@@ -8,6 +8,8 @@ argument-hint: "[feature]"
 Always run QA Pilot commands with the plugin's data folder:
 `QA_PILOT_DATA="${CLAUDE_PLUGIN_DATA}" qa-pilot <command>`
 
+Reruns can take minutes on a live site. Run `qa-pilot rerun` in the foreground with a Bash timeout of 600000 ms, and tell the tester first how long it may take. If it is moved to the background, wait for its completion notice. Never wait with `pgrep` or `sleep` loops: `pgrep -f "<text>"` also matches the loop's own command line, so the loop never ends.
+
 1. `qa-pilot profile show` to confirm the app. If the tester named a feature, use its folder name under `qa/tests/`. With no feature named, rerun everything.
 2. If a feature's tests create records (`createsData` in `qa/tests/<feature>/qa-pilot.json`, or names built with `Date.now()`), tell the tester what a rerun creates, especially records the app can't delete, and go ahead unless they object. With `--repeat`, multiply it.
 3. `qa-pilot rerun [feature …]`. Add `--headed` if the tester wants to watch, and `--env <name>` for another environment. To look at one test closely, `qa-pilot rerun <feature> --test <name> --trace`. If a saved login has expired, refresh it with `/qa-lab:login` and run again.

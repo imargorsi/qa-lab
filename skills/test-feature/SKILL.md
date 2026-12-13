@@ -26,6 +26,7 @@ QA Pilot commands work from the app's folder (where `qa-pilot.yml` is) or any fo
 - Act like a user: click, type, select. `eval` is for reading the page only, never for changing app data, and `run-code` and `route` are not used to change what the app does. Moving the clock and simulating network trouble (`qa-pilot clock`, `qa-pilot network`) are only for scenarios the tester approved in the plan.
 - Before anything that deletes, pays, sends a message, invites someone, changes many records or can't be undone, stop and ask the tester, unless the profile's `allow_without_asking` covers that kind of action and the record was created by this test. A step the tester approved in the plan counts as asked, for records this run created.
 - Keep token use low: prefer `find "<text>"` and `snapshot <ref>` or `snapshot --depth=4` over full-page snapshots.
+- **Long commands:** run `qa-pilot rerun` and other long commands in the foreground with a Bash timeout of 600000 ms, and tell the tester first how long it may take. If a command is moved to the background, wait for its completion notice. Never wait with `pgrep` or `sleep` loops: `pgrep -f "<text>"` also matches the loop's own command line, so the loop never ends.
 
 ## Driving the browser reliably
 
@@ -192,6 +193,7 @@ Then check them all: `qa-pilot rerun <feature> --repeat 3`. Every test should co
 - If a test fails or is flaky because of **the test itself** (a locator that matches two elements, a step that runs before the page is ready), fix the locator or add a wait for the right element. Try up to three rounds.
 - **Never weaken a test to make it pass.** Don't remove or loosen an expect, swap a text check for a visibility check, widen a pattern, mark a passing scenario `test.fail`, or skip it. If a test can only pass by checking less than the scenario promised, stop and ask the tester.
 - A test that is still flaky after three rounds stays in, marked `flaky`, and you tell the tester.
+- **A bug that shows up only sometimes** (it reproduced "flaky, 1 of 3" by hand, or it depends on timing, such as something that changes a moment after the page loads) can't be caught on every attempt. Give its test one round of fixes. If it is still flaky, keep it marked `flaky`, say in the report that the bug itself is intermittent, and move on.
 
 Scenarios that were blocked, skipped, or failed as a test problem, environment problem or unclear spec get no test. Update each scenario file's `test` with the outcome.
 
