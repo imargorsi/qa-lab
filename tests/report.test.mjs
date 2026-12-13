@@ -6,6 +6,7 @@ import { dirname, join } from 'node:path';
 import { describe, it } from 'node:test';
 import { fileURLToPath } from 'node:url';
 import { packageTrace } from '../scripts/evidence.mjs';
+import { listZip } from '../scripts/lib/commands.mjs';
 import { loadResults } from '../scripts/lib/results.mjs';
 
 const pluginRoot = dirname(dirname(fileURLToPath(import.meta.url)));
@@ -173,7 +174,7 @@ describe('packageTrace', () => {
         const target = join(mkdtempSync(join(tmpdir(), 'qa-pilot-zip-')), '1.1-trace.zip');
 
         assert.equal(packageTrace(traces, 'trace-123', target), null);
-        const listing = execFileSync('unzip', ['-l', target], { encoding: 'utf8' });
+        const listing = (listZip(target) ?? []).join('\n');
         assert.match(listing, /trace\.trace/);
         assert.match(listing, /trace\.network/);
         assert.match(listing, /resources\/abc/);

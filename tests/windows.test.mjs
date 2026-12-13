@@ -5,7 +5,7 @@ import { tmpdir } from 'node:os';
 import { dirname, join } from 'node:path';
 import { describe, it } from 'node:test';
 import { fileURLToPath } from 'node:url';
-import { evaluate } from '../scripts/guard.mjs';
+import { evaluate, fromGitBash } from '../scripts/guard.mjs';
 import {
     fileName,
     killTree,
@@ -89,7 +89,6 @@ describe('Windows: zip files without the zip command', () => {
 describe('Windows: stopping a browser', () => {
     it('kills a detached process and the processes it started', async () => {
         const child = spawn(process.execPath, ['-e', 'setInterval(() => {}, 1000)'], { detached: true, stdio: 'ignore', windowsHide: true });
-        child.unref();
         const exited = new Promise((resolve) => child.on('exit', resolve));
         killTree(child.pid);
         await exited;
@@ -115,6 +114,13 @@ describe('Windows: the guard keeps saved logins private', () => {
             { authDirectories },
         );
         assert.match(reason ?? '', /saved logins private/);
+    });
+
+    it('reads a Git Bash cd as the Windows folder it names', () => {
+        assert.equal(fromGitBash('/c/Users/Tester/app', 'win32'), 'C:/Users/Tester/app');
+        assert.equal(fromGitBash('/d', 'win32'), 'D:/');
+        assert.equal(fromGitBash('/c/Users/Tester/app', 'linux'), '/c/Users/Tester/app');
+        assert.equal(fromGitBash('/tmp/app', 'win32'), '/tmp/app');
     });
 
     it('catches a session file named with backslashes', () => {

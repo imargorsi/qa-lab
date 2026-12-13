@@ -1,8 +1,8 @@
 import assert from 'node:assert/strict';
 import { spawnSync } from 'node:child_process';
 import { mkdirSync, mkdtempSync, writeFileSync } from 'node:fs';
-import { tmpdir } from 'node:os';
-import { dirname, join } from 'node:path';
+import { homedir, tmpdir } from 'node:os';
+import { dirname, join, resolve } from 'node:path';
 import { describe, it } from 'node:test';
 import { fileURLToPath } from 'node:url';
 import { cdTargets, evaluate } from '../scripts/guard.mjs';
@@ -71,6 +71,6 @@ describe('guard: finding the open run', () => {
     });
 
     it('reads cd targets, quoted or with ~', () => {
-        assert.deepEqual(cdTargets('cd "/tmp/a b" && cd ~/qa && ls', '/'), [join(process.env.HOME, 'qa'), '/tmp/a b']);
+        assert.deepEqual(cdTargets('cd "/tmp/a b" && cd ~/qa && ls', '/'), [join(homedir(), 'qa'), resolve('/', '/tmp/a b')]);
     });
 });

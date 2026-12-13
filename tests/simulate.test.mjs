@@ -59,7 +59,8 @@ const waitForText = async (session, selector, pattern) => {
 
 before(async () => {
     await new Promise((resolve) => server.listen(0, '127.0.0.1', resolve));
-    const serverTime = join(folder, 'server-time.txt');
+    // Forward slashes: the path goes into a JS string inside a shell command.
+    const serverTime = join(folder, 'server-time.txt').replaceAll('\\', '/');
     writeFileSync(
         join(folder, 'qa-pilot.yml'),
         [

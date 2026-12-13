@@ -7,6 +7,7 @@ import { describe, it } from 'node:test';
 import { fileURLToPath } from 'node:url';
 import { findCandidates } from '../scripts/clean.mjs';
 import { writeLargeFile } from '../scripts/fixtures.mjs';
+import { listZip } from '../scripts/lib/commands.mjs';
 import { buildResults, planScenarios } from '../scripts/lib/scenarios.mjs';
 
 const pluginRoot = dirname(dirname(fileURLToPath(import.meta.url)));
@@ -145,7 +146,7 @@ describe('results kept in parts', () => {
 
         const report = qaPilot(app, 'report', '--run', runDirectory, '--zip');
         assert.equal(report.status, 0, JSON.stringify(report.json));
-        const listing = execFileSync('unzip', ['-l', `${runDirectory}.zip`], { encoding: 'utf8' });
+        const listing = (listZip(`${runDirectory}.zip`) ?? []).join('\n');
         assert.match(listing, /report\.html/);
         assert.doesNotMatch(listing, /test-results/);
     });
@@ -169,7 +170,7 @@ describe('qa-pilot clean', () => {
         const monthAgo = new Date(Date.now() - 40 * 24 * 3600 * 1000);
         utimesSync(join(runs, '20261101-0900-old'), monthAgo, monthAgo);
 
-        const names = (candidates) => candidates.map((candidate) => candidate.path.split('/').at(-1)).sort();
+        const names = (candidates) => candidates.map((candidate) => candidate.path.split(/[\\/]/).at(-1)).sort();
         assert.deepEqual(names(findCandidates({ runs, activeId: '20261202-1100-open', olderThanDays: null, now: Date.now() })), ['20261202-1000-abandoned']);
         assert.deepEqual(names(findCandidates({ runs, activeId: '20261202-1100-open', olderThanDays: 30, now: Date.now() })), [
             '20261101-0900-old',

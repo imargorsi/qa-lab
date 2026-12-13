@@ -31,8 +31,8 @@ export function evaluate(input, { authDirectories }) {
     const authForms = authDirectories.flatMap(directoryForms);
 
     if (input.tool_name === 'Read' || input.tool_name === 'Edit' || input.tool_name === 'Write') {
-        const path = typeof toolInput.file_path === 'string' ? comparable(absolute(toolInput.file_path)) : '';
-        if (path && authForms.some((form) => path.startsWith(form))) {
+        const paths = typeof toolInput.file_path === 'string' ? [comparable(toolInput.file_path), comparable(absolute(toolInput.file_path))] : [];
+        if (paths.some((path) => authForms.some((form) => path.startsWith(form)))) {
             return 'QA Pilot keeps saved logins private: Claude never reads or changes session files. Use qa-pilot login or qa-pilot session instead.';
         }
         return null;
@@ -113,6 +113,20 @@ function absolute(path) {
 }
 
 /**
+ * A Git Bash drive path (/c/Users/...) as Windows writes it (C:/Users/...). Claude Code on
+ * Windows runs commands in Git Bash, so a cd names folders that way. Other paths, and every
+ * path on other systems, are left as they are.
+ *
+ * @param {string} path
+ * @param {NodeJS.Platform} [platform]
+ * @returns {string}
+ */
+export function fromGitBash(path, platform = process.platform) {
+    const drive = /^\/([A-Za-z])(\/.*)?$/.exec(path);
+    return platform === 'win32' && drive ? `${drive[1].toUpperCase()}:${drive[2] ?? '/'}` : path;
+}
+
+/**
  * Every way a command may spell a folder: as given, and on Windows also as Git Bash
  * (/c/Users/...) and WSL (/mnt/c/Users/...) write it. All comparable().
  *
@@ -137,7 +151,7 @@ export function cdTargets(command, cwd) {
     const targets = [];
     for (const match of command.matchAll(/(?:^|[;&|]\s*|\s)cd\s+("[^"]+"|'[^']+'|[^\s;&|]+)/g)) {
         const raw = match[1].replace(/^["']|["']$/g, '');
-        const expanded = raw === '~' || raw.startsWith('~/') ? join(homedir(), raw.slice(1)) : raw;
+        const expanded = raw === '~' || raw.startsWith('~/') ? join(homedir(), raw.slice(1)) : fromGitBash(raw);
         targets.push(resolve(cwd ?? process.cwd(), expanded));
     }
     return targets.reverse();
