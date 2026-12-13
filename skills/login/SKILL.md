@@ -12,7 +12,7 @@ The tester types their own password into the browser. You never see it, never as
 1. Make sure there is a valid profile with roles (`qa-pilot profile validate`). If not, set one up with `/qa-lab:profile` first.
 2. Work out the role and environment: the one the tester named, otherwise the profile's defaults. To use the default environment, leave `--env` out entirely; `--env` only takes a name listed under `environments` in the profile. If they want every role, do them one at a time.
 3. Check whether a working login already exists: `qa-pilot session <role> [--env <name>]`. If it says logged in, tell them and ask whether to replace it anyway.
-4. Tell the tester in a line or two that a browser window called **Google Chrome for Testing** will open on the login page, and they should log in as that role. They have 9 minutes. If they can't see it, it's in the Dock or under ⌘ Tab.
+4. Tell the tester in a line or two that a browser window called **Google Chrome for Testing** will open on the login page, and they should log in as that role. They have 9 minutes. If they can't see it, it's behind other windows: in the Dock or under ⌘ Tab on a Mac, on the taskbar or under Alt+Tab on Windows.
    - If the role has a `check.url` in the profile, the window **closes by itself** once they're in.
    - Otherwise they close the window themselves when they're done.
 5. Run `qa-pilot login <role> [--env <name>] --timeout 9 --json` with a Bash timeout of 600000 ms. It returns when the login is detected or the window is closed.
