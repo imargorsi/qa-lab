@@ -1,10 +1,11 @@
 // doc: .docs/modules/test-runs.md
-import { spawn, spawnSync } from 'node:child_process';
+import { spawn } from 'node:child_process';
 import { closeSync, existsSync, mkdirSync, openSync, readdirSync, readFileSync, rmSync, statSync, writeFileSync } from 'node:fs';
 import { dirname, join, relative, resolve } from 'node:path';
 import { setTimeout as sleep } from 'node:timers/promises';
 import { fileURLToPath } from 'node:url';
 import { parseArgs } from './lib/args.mjs';
+import { killTree, playwright, runPlaywrightCli } from './lib/commands.mjs';
 import {
     allowedOriginsFor,
     DEFAULT_LOGGED_OUT_MARKERS,
@@ -383,9 +384,11 @@ async function launchExploreSession({ pluginRoot, runRecord, label }) {
     // The log keeps every launch of the run; only this launch's lines name its session.
     const logOffset = existsSync(logFile) ? statSync(logFile).size : 0;
     const log = openSync(logFile, 'a');
-    const child = spawn(join(runRecord.workspace, 'node_modules', '.bin', 'playwright'), ['test', 'tests/seed.spec.ts', '--debug=cli'], {
+    const [node, playwrightScript] = playwright(runRecord.workspace);
+    const child = spawn(node, [playwrightScript, 'test', 'tests/seed.spec.ts', '--debug=cli'], {
         cwd: runRecord.workspace,
         detached: true,
+        windowsHide: true,
         stdio: ['ignore', log, log],
         env: playwrightEnvironment({
             PLAYWRIGHT_HTML_OPEN: 'never',
@@ -410,10 +413,9 @@ async function launchExploreSession({ pluginRoot, runRecord, label }) {
 
     try {
         const session = await waitForSession(logFile, logOffset, child);
-        const cli = join(pluginRoot, 'bin', 'playwright-cli');
-        const options = { cwd: runRecord.workspace, encoding: 'utf8' };
-        spawnSync(cli, ['attach', session], options);
-        const resumed = spawnSync(cli, [`-s=${session}`, 'resume'], options);
+        const options = { cwd: runRecord.workspace };
+        runPlaywrightCli(pluginRoot, ['attach', session], options);
+        const resumed = runPlaywrightCli(pluginRoot, [`-s=${session}`, 'resume'], options);
         const pageUrl = /Page URL: (\S+)/.exec(resumed.stdout ?? '')?.[1] ?? null;
 
         if (!/Paused/.test(resumed.stdout ?? '')) {
@@ -433,7 +435,7 @@ async function launchExploreSession({ pluginRoot, runRecord, label }) {
         return { session, pid: child.pid, pageUrl: startPage?.url ?? pageUrl, startStatus: startPage?.status ?? null };
     } catch (error) {
         // Never leave a browser running that no run knows about.
-        killGroup(child.pid);
+        killTree(child.pid);
         throw error;
     }
 }
@@ -530,7 +532,7 @@ async function waitForSession(logFile, logOffset, child) {
         }
         await sleep(250);
     }
-    killGroup(child.pid);
+    killTree(child.pid);
     throw new RunError(`The browser didn't open within ${SESSION_WAIT_MS / 1000} seconds. Log: ${logFile}\n${tail(logFile)}`);
 }
 
@@ -541,23 +543,9 @@ async function waitForSession(logFile, logOffset, child) {
 function stopBrowser(pluginRoot, runRecord) {
     for (const browser of [runRecord, ...(runRecord.extraBrowsers ?? [])]) {
         if (browser.session) {
-            spawnSync(join(pluginRoot, 'bin', 'playwright-cli'), [`-s=${browser.session}`, 'close'], { cwd: runRecord.workspace, encoding: 'utf8' });
+            runPlaywrightCli(pluginRoot, [`-s=${browser.session}`, 'close'], { cwd: runRecord.workspace });
         }
-        killGroup(browser.pid);
-    }
-}
-
-/**
- * @param {number | undefined} pid
- */
-function killGroup(pid) {
-    if (!pid) {
-        return;
-    }
-    try {
-        process.kill(-pid, 'SIGTERM');
-    } catch {
-        // Already gone.
+        killTree(browser.pid);
     }
 }
 

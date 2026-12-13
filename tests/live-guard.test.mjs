@@ -130,14 +130,14 @@ describe('live guard in the browser', () => {
     const qaPilot = async (...args) => {
         const options = { cwd: folder, env: { ...process.env, QA_PILOT_DATA: join(folder, '.data') } };
         try {
-            return JSON.parse((await run(join(pluginRoot, 'bin', 'qa-pilot'), args, options)).stdout);
+            return JSON.parse((await run(process.execPath, [join(pluginRoot, 'bin', 'qa-pilot'), ...args], options)).stdout);
         } catch (error) {
             return JSON.parse(error.stdout);
         }
     };
     const cli = async (session, ...args) => {
         try {
-            return (await run(join(pluginRoot, 'bin', 'playwright-cli'), [`-s=${session}`, ...args], { cwd: join(folder, 'qa') })).stdout;
+            return (await run(process.execPath, [join(pluginRoot, 'bin', 'playwright-cli'), `-s=${session}`, ...args], { cwd: join(folder, 'qa') })).stdout;
         } catch (error) {
             return `${error.stdout}${error.stderr}`;
         }

@@ -2,6 +2,7 @@ import { spawn } from 'node:child_process';
 import { existsSync, mkdirSync, readdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { dirname, join, relative, resolve } from 'node:path';
 import { parseArgs } from './lib/args.mjs';
+import { playwright } from './lib/commands.mjs';
 import { checkKnownBugs, mergeRepeats, summarizeReport } from './lib/playwright-results.mjs';
 import {
     allowedOriginsFor,
@@ -242,8 +243,10 @@ function previousStatuses(workspace, runId) {
  */
 function runPlaywright(workspace, args, logFile, env) {
     return new Promise((resolvePromise) => {
-        const child = spawn(join(workspace, 'node_modules', '.bin', 'playwright'), args, {
+        const [node, cli] = playwright(workspace);
+        const child = spawn(node, [cli, ...args], {
             cwd: workspace,
+            windowsHide: true,
             env: playwrightEnvironment(env),
             stdio: ['ignore', 'pipe', 'pipe'],
         });

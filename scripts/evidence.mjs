@@ -1,8 +1,8 @@
-import { spawnSync } from 'node:child_process';
 import { copyFileSync, cpSync, existsSync, mkdtempSync, readdirSync, readFileSync, rmSync, statSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { dirname, join } from 'node:path';
 import { parseArgs } from './lib/args.mjs';
+import { runPlaywrightCli, zipFolder } from './lib/commands.mjs';
 import { excerpt, isIgnoredRequest, parseDuration, parseRequestList, redact, SLOW_REQUEST_MS } from './lib/network.mjs';
 import { rate } from './lib/speed.mjs';
 import { findProfileFile, ignoredRequestsFor, loadProfile } from './lib/profile.mjs';
@@ -43,9 +43,8 @@ export async function run({ pluginRoot, args }) {
         return print({ ok: false, error: 'No run is open. Start one with qa-pilot run start, or reopen one with qa-pilot run resume.' });
     }
     const cli = (...cliArgs) => {
-        const result = spawnSync(join(pluginRoot, 'bin', 'playwright-cli'), [`-s=${runRecord.session}`, ...cliArgs], {
+        const result = runPlaywrightCli(pluginRoot, [`-s=${runRecord.session}`, ...cliArgs], {
             cwd: runRecord.workspace,
-            encoding: 'utf8',
             maxBuffer: 64 * 1024 * 1024,
         });
         return `${result.stdout ?? ''}${result.stderr ?? ''}`;
@@ -347,11 +346,7 @@ export function packageTrace(tracesFolder, name, target) {
             cpSync(join(tracesFolder, 'resources'), join(staging, 'resources'), { recursive: true });
         }
         rmSync(target, { force: true });
-        const zip = spawnSync('zip', ['-qr', target, '.'], { cwd: staging, encoding: 'utf8' });
-        if (zip.error || zip.status !== 0) {
-            return `Could not create the trace zip (is the "zip" command installed?): ${zip.error?.message ?? zip.stderr}`;
-        }
-        return null;
+        return zipFolder({ cwd: staging, target, entries: readdirSync(staging) });
     } finally {
         rmSync(staging, { recursive: true, force: true });
     }

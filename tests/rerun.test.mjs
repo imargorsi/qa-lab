@@ -19,7 +19,7 @@ const server = createServer((request, response) => {
 // Async on purpose: the test server lives in this process, so a blocking call would stop it answering the browser.
 const qaPilot = async (...args) => {
     try {
-        const { stdout } = await run(join(pluginRoot, 'bin', 'qa-pilot'), args, { cwd: folder, env: { ...process.env, QA_PILOT_DATA: join(folder, '.data') } });
+        const { stdout } = await run(process.execPath, [join(pluginRoot, 'bin', 'qa-pilot'), ...args], { cwd: folder, env: { ...process.env, QA_PILOT_DATA: join(folder, '.data') } });
         return { status: 0, json: JSON.parse(stdout) };
     } catch (error) {
         return { status: error.code, json: JSON.parse(error.stdout) };

@@ -123,7 +123,7 @@ describe('qa-pilot report', () => {
     it('writes a self-contained report and a write-up per bug and question', () => {
         const runDirectory = makeRun(sampleResults());
 
-        const output = JSON.parse(execFileSync(join(pluginRoot, 'bin', 'qa-pilot'), ['report', '--run', runDirectory], { encoding: 'utf8' }));
+        const output = JSON.parse(execFileSync(process.execPath, [join(pluginRoot, 'bin', 'qa-pilot'), 'report', '--run', runDirectory], { encoding: 'utf8' }));
         const html = readFileSync(join(runDirectory, 'report.html'), 'utf8');
 
         assert.equal(output.ok, true);
@@ -146,7 +146,7 @@ describe('qa-pilot report', () => {
         );
         const runDirectory = makeRun(results);
 
-        execFileSync(join(pluginRoot, 'bin', 'qa-pilot'), ['report', '--run', runDirectory], { encoding: 'utf8' });
+        execFileSync(process.execPath, [join(pluginRoot, 'bin', 'qa-pilot'), 'report', '--run', runDirectory], { encoding: 'utf8' });
         const html = readFileSync(join(runDirectory, 'report.html'), 'utf8');
 
         assert.match(html, /Same cause as <a href="#scenario-2\.1">2\.1<\/a>/);
@@ -156,7 +156,7 @@ describe('qa-pilot report', () => {
     it('refuses to make a report from results that need fixing', () => {
         const results = sampleResults();
         results.summary.failed = 0;
-        const run = spawnSync(join(pluginRoot, 'bin', 'qa-pilot'), ['report', '--run', makeRun(results)], { encoding: 'utf8' });
+        const run = spawnSync(process.execPath, [join(pluginRoot, 'bin', 'qa-pilot'), 'report', '--run', makeRun(results)], { encoding: 'utf8' });
 
         assert.equal(run.status, 1);
         assert.match(JSON.parse(run.stdout).problems.join('\n'), /summary.failed/);

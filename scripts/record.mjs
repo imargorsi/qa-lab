@@ -2,6 +2,7 @@ import { spawn } from 'node:child_process';
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { join, relative } from 'node:path';
 import { parseArgs } from './lib/args.mjs';
+import { killTree, playwright } from './lib/commands.mjs';
 import { environmentUrl, findProfileFile, loadProfile, ProfileError, resolveEnvironment, resolveRole, sessionPath } from './lib/profile.mjs';
 import { bringBrowserToFront, checkSession, parseViewport } from './lib/session.mjs';
 import { ensureWorkspace, playwrightEnvironment, runStamp, slugify } from './lib/workspace.mjs';
@@ -65,7 +66,7 @@ export async function run({ pluginRoot, args }) {
         codegenArgs.push(`--load-storage=${storageState}`);
     }
     const minutes = Number(flags.timeout) > 0 ? Number(flags.timeout) : DEFAULT_MINUTES;
-    const endedBy = await runRecorder(join(workspace, 'node_modules', '.bin', 'playwright'), codegenArgs, workspace, minutes);
+    const endedBy = await runRecorder(playwright(workspace), codegenArgs, workspace, minutes);
 
     if (!existsSync(file) || readFileSync(file, 'utf8').trim() === '') {
         return print({ ok: false, error: 'Nothing was recorded. Run it again and click through the flow before closing the window.', endedBy });
@@ -109,17 +110,17 @@ export function cleanRecording(text) {
 /**
  * Runs the recorder until the tester closes it, or stops it after the time allowed.
  *
- * @param {string} playwright
+ * @param {[string, string]} runner Node and the Playwright script
  * @param {string[]} args
  * @param {string} cwd
  * @param {number} minutes
  * @returns {Promise<'closed' | 'timeout'>}
  */
-function runRecorder(playwright, args, cwd, minutes) {
+function runRecorder([node, cli], args, cwd, minutes) {
     return new Promise((resolvePromise) => {
-        const child = spawn(playwright, args, { cwd, env: playwrightEnvironment({}), stdio: 'ignore' });
+        const child = spawn(node, [cli, ...args], { cwd, env: playwrightEnvironment({}), stdio: 'ignore', windowsHide: true });
         const timer = setTimeout(() => {
-            child.kill('SIGTERM');
+            killTree(child.pid);
             resolvePromise('timeout');
         }, minutes * 60_000);
         timer.unref();

@@ -12,7 +12,7 @@ import { buildResults, planScenarios } from '../scripts/lib/scenarios.mjs';
 const pluginRoot = dirname(dirname(fileURLToPath(import.meta.url)));
 const dataFolder = mkdtempSync(join(tmpdir(), 'qa-pilot-data-'));
 const qaPilot = (cwd, ...args) => {
-    const result = spawnSync(join(pluginRoot, 'bin', 'qa-pilot'), args, { cwd, encoding: 'utf8', env: { ...process.env, QA_PILOT_DATA: dataFolder } });
+    const result = spawnSync(process.execPath, [join(pluginRoot, 'bin', 'qa-pilot'), ...args], { cwd, encoding: 'utf8', env: { ...process.env, QA_PILOT_DATA: dataFolder } });
     return { status: result.status, json: JSON.parse(result.stdout) };
 };
 
@@ -187,7 +187,7 @@ describe('qa-pilot fixtures', () => {
             assert.ok(spawnSync('test', ['-e', file.path]).status === 0, `${file.path} exists`);
         }
         const kinds = execFileSync('file', ['-b', join(listed.json.folder, 'sample.jpg'), join(listed.json.folder, 'sample.webp')], { encoding: 'utf8' });
-        assert.match(kinds, /JPEG image data[\s\S]*Web\/P image/);
+        assert.match(kinds, /JPEG image data[\s\S]*Web\/?P image/);
 
         const target = join(mkdtempSync(join(tmpdir(), 'qa-pilot-large-')), 'large.pdf');
         writeLargeFile(join(listed.json.folder, 'sample.pdf'), target, 2 * 1024 * 1024);

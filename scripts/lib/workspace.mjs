@@ -1,5 +1,6 @@
 import { copyFileSync, existsSync, lstatSync, mkdirSync, readFileSync, rmSync, symlinkSync, writeFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
+import { linkType } from './commands.mjs';
 
 export const WORKSPACE_FOLDER = 'qa';
 export const ACTIVE_RUN_FILE = '.active-run.json';
@@ -41,7 +42,7 @@ export function ensureWorkspace({ pluginRoot, profilePath }) {
     const target = join(pluginRoot, 'node_modules');
     if (isSymlink(link) || !existsSync(link)) {
         rmSync(link, { force: true });
-        symlinkSync(target, link, 'dir');
+        symlinkSync(target, link, linkType());
     }
 
     return workspace;

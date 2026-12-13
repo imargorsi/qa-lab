@@ -325,7 +325,7 @@ function testChip(scenario) {
  * @param {any} results
  */
 function rerunCommands(results) {
-    const features = [...new Set(results.scenarios.filter((scenario) => scenario.test).map((scenario) => scenario.test.file.split('/')[1]))];
+    const features = [...new Set(results.scenarios.filter((scenario) => scenario.test).map((scenario) => scenario.test.file.split(/[\\/]/)[1]))];
     if (features.length === 0) {
         return '';
     }

@@ -1,0 +1,8 @@
+# Keep LF everywhere: Windows Git would otherwise check scripts out with CRLF,
+# and "#!/usr/bin/env node\r" fails in Git Bash.
+* text=auto eol=lf
+*.png binary
+*.jpg binary
+*.webp binary
+*.pdf binary
+*.zip binary

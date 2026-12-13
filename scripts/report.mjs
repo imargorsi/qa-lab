@@ -1,8 +1,8 @@
 // doc: .docs/modules/tests-and-reports.md
-import { spawnSync } from 'node:child_process';
 import { existsSync, mkdirSync, readdirSync, rmSync, statSync, writeFileSync } from 'node:fs';
 import { basename, dirname, join, relative, resolve } from 'node:path';
 import { parseArgs } from './lib/args.mjs';
+import { zipFolder } from './lib/commands.mjs';
 import { bugMarkdown } from './lib/bug-report.mjs';
 import { findProfileFile } from './lib/profile.mjs';
 import { renderReport } from './lib/report-html.mjs';
@@ -92,14 +92,8 @@ function zipRun(runDirectory) {
     const zip = `${runDirectory}.zip`;
     rmSync(zip, { force: true });
     const name = basename(runDirectory);
-    const packed = spawnSync('zip', ['-qr', zip, name, '-x', `${name}/test-results/*`, `${name}/explore.log`], {
-        cwd: dirname(runDirectory),
-        encoding: 'utf8',
-    });
-    if (packed.error || packed.status !== 0) {
-        return { error: `Could not zip the run (is the "zip" command installed?): ${packed.error?.message ?? packed.stderr}` };
-    }
-    return { zip };
+    const error = zipFolder({ cwd: dirname(runDirectory), target: zip, entries: [name], exclude: [`${name}/test-results/*`, `${name}/explore.log`] });
+    return error ? { error: `Could not zip the run. ${error}` } : { zip };
 }
 
 /**

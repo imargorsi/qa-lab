@@ -1,3 +1,4 @@
+import { fileName } from './commands.mjs';
 /**
  * @typedef {{
  *   file: string,
@@ -120,7 +121,7 @@ export function checkKnownBugs(outcomes, readFile) {
         if (!BUG_MARKER.test(testSource)) {
             return { ...outcome, bugCheck: 'No line is marked "// bug:", so whether it failed at the bug was not checked.' };
         }
-        const where = [...new Set(unmarked.map(({ file, line }) => `${file.split('/').at(-1)}:${line}`))].join(', ');
+        const where = [...new Set(unmarked.map(({ file, line }) => `${fileName(file)}:${line}`))].join(', ');
         return { ...outcome, outcome: 'known-bug-elsewhere', bugCheck: `Failed at ${where}, not at the line marked "// bug:".` };
     });
 }

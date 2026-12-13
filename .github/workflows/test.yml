@@ -1,0 +1,32 @@
+name: test
+
+on:
+  push:
+    branches: [main, windows-support]
+  pull_request:
+  workflow_dispatch:
+
+jobs:
+  test:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [windows-latest, ubuntu-latest]
+    runs-on: ${{ matrix.os }}
+    defaults:
+      run:
+        # Claude Code on Windows runs commands in Git Bash, so the tests do too.
+        shell: bash
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Set up the plugin as a tester would
+        run: node bin/qa-pilot doctor --fix
+      - name: The wrappers start from Git Bash
+        run: |
+          bin/qa-pilot version
+          bin/playwright-cli --version
+      - name: Tests
+        run: npm test

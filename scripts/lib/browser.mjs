@@ -1,6 +1,6 @@
-import { spawnSync } from 'node:child_process';
 import { writeFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
+import { runPlaywrightCli } from './commands.mjs';
 import { findProfileFile } from './profile.mjs';
 import { readActiveRun, WORKSPACE_FOLDER, writeActiveRun } from './workspace.mjs';
 
@@ -27,9 +27,8 @@ export function openRunBrowsers(pluginRoot, profileFlag) {
         return null;
     }
     const cli = (session, ...args) => {
-        const result = spawnSync(join(pluginRoot, 'bin', 'playwright-cli'), [`-s=${session}`, ...args], {
+        const result = runPlaywrightCli(pluginRoot, [`-s=${session}`, ...args], {
             cwd: runRecord.workspace,
-            encoding: 'utf8',
             maxBuffer: 64 * 1024 * 1024,
         });
         return `${result.stdout ?? ''}${result.stderr ?? ''}`;

@@ -28,10 +28,11 @@ const NAVIGATION_COMMANDS = ['open', 'goto', 'tab-new'];
  */
 export function evaluate(input, { authDirectories }) {
     const toolInput = input.tool_input ?? {};
+    const authForms = authDirectories.flatMap(directoryForms);
 
     if (input.tool_name === 'Read' || input.tool_name === 'Edit' || input.tool_name === 'Write') {
-        const path = typeof toolInput.file_path === 'string' ? resolve(toolInput.file_path) : '';
-        if (authDirectories.some((directory) => path.startsWith(directory))) {
+        const path = typeof toolInput.file_path === 'string' ? comparable(absolute(toolInput.file_path)) : '';
+        if (path && authForms.some((form) => path.startsWith(form))) {
             return 'QA Pilot keeps saved logins private: Claude never reads or changes session files. Use qa-pilot login or qa-pilot session instead.';
         }
         return null;
@@ -42,8 +43,9 @@ export function evaluate(input, { authDirectories }) {
     }
     const command = toolInput.command;
 
-    const touchesAuthDirectory = authDirectories.some((directory) => command.includes(directory));
-    const looksLikeSessionFile = /qa-(?:pilot|lab)/.test(command) && /\/auth\/\S+\.json/.test(command);
+    const commandText = comparable(command);
+    const touchesAuthDirectory = authForms.some((form) => commandText.includes(form));
+    const looksLikeSessionFile = /qa-(?:pilot|lab)/.test(command) && /[\\/]auth[\\/]\S+\.json/.test(command);
     if (touchesAuthDirectory || looksLikeSessionFile) {
         return 'QA Pilot keeps saved logins private: commands must not touch session files. Use qa-pilot login or qa-pilot session instead.';
     }
@@ -87,6 +89,40 @@ export function evaluate(input, { authDirectories }) {
         }
     }
     return null;
+}
+
+/**
+ * Text made comparable across Windows spellings: forward slashes, lower case. Lower case
+ * on every system only blocks more, never less.
+ *
+ * @param {string} text
+ * @returns {string}
+ */
+function comparable(text) {
+    return text.replaceAll('\\', '/').toLowerCase();
+}
+
+/**
+ * A path made absolute, keeping a Windows drive path as it is on any system.
+ *
+ * @param {string} path
+ * @returns {string}
+ */
+function absolute(path) {
+    return /^[A-Za-z]:[\\/]/.test(path) ? path : resolve(path);
+}
+
+/**
+ * Every way a command may spell a folder: as given, and on Windows also as Git Bash
+ * (/c/Users/...) and WSL (/mnt/c/Users/...) write it. All comparable().
+ *
+ * @param {string} directory
+ * @returns {string[]}
+ */
+export function directoryForms(directory) {
+    const plain = comparable(directory);
+    const drive = /^([a-z]):\/(.*)$/.exec(plain);
+    return drive ? [plain, `/${drive[1]}/${drive[2]}`, `/mnt/${drive[1]}/${drive[2]}`] : [plain];
 }
 
 /**

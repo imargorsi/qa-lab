@@ -1,6 +1,6 @@
-import { spawnSync } from 'node:child_process';
 import { readFileSync, statSync } from 'node:fs';
 import { basename } from 'node:path';
+import { listZip, readZipEntry } from './commands.mjs';
 
 /** Text that usually means a value or a translation never made it into the file. */
 const SUSPICIOUS = [
@@ -239,15 +239,14 @@ export function pictureSize(bytes) {
  * @returns {Record<string, any>}
  */
 function officeText(path, maxText) {
-    const list = spawnSync('unzip', ['-Z1', path], { encoding: 'utf8' });
-    if (list.error || list.status !== 0) {
-        return { kind: 'zip', problems: ['Could not open it as a zip archive (is the "unzip" command installed?).'] };
+    const entries = listZip(path);
+    if (!entries) {
+        return { kind: 'zip', problems: ['Could not open it as a zip archive.'] };
     }
-    const entries = list.stdout.split('\n').filter(Boolean);
     const read = (pattern) =>
         entries
             .filter((entry) => pattern.test(entry))
-            .map((entry) => spawnSync('unzip', ['-p', path, entry], { encoding: 'utf8', maxBuffer: 32 * 1024 * 1024 }).stdout ?? '')
+            .map((entry) => readZipEntry(path, entry))
             .join('\n')
             .replace(/<\/(w:p|a:p|row)>/g, '\n')
             .replace(/<\/(t|c|w:t|a:t)>/g, ' ')

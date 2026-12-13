@@ -2,6 +2,7 @@ import { spawnSync } from 'node:child_process';
 import { existsSync } from 'node:fs';
 import { createRequire } from 'node:module';
 import { join } from 'node:path';
+import { playwright, runNpm, runPlaywrightCli } from './lib/commands.mjs';
 
 const MINIMUM_NODE_MAJOR = 20;
 
@@ -29,10 +30,7 @@ export async function run({ pluginRoot, args }) {
             return 1;
         }
         console.log('… installing Playwright packages');
-        const install = spawnSync('npm', ['install', '--omit=dev', '--no-audit', '--no-fund'], {
-            cwd: pluginRoot,
-            stdio: 'inherit',
-        });
+        const install = runNpm(['install', '--omit=dev', '--no-audit', '--no-fund'], { cwd: pluginRoot, stdio: 'inherit' });
         if (install.status !== 0 || !dependenciesInstalled(pluginRoot)) {
             report(false, 'npm install failed; see the output above');
             return 1;
@@ -46,7 +44,8 @@ export async function run({ pluginRoot, args }) {
             hasProblems = true;
         } else {
             console.log('… downloading Chromium (about 300 MB, one time)');
-            const install = spawnSync(join(pluginRoot, 'node_modules', '.bin', 'playwright'), ['install', 'chromium'], {
+            const [node, cli] = playwright(pluginRoot);
+            const install = spawnSync(node, [cli, 'install', 'chromium'], {
                 cwd: pluginRoot,
                 stdio: 'inherit',
             });
@@ -60,7 +59,7 @@ export async function run({ pluginRoot, args }) {
         report(true, 'Chromium installed');
     }
 
-    const cli = spawnSync(join(pluginRoot, 'bin', 'playwright-cli'), ['--version'], { encoding: 'utf8' });
+    const cli = runPlaywrightCli(pluginRoot, ['--version']);
     if (cli.status === 0) {
         report(true, `playwright-cli ${cli.stdout.trim()}`);
     } else {
